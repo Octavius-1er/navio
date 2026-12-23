@@ -52,12 +52,10 @@ services:
         generateValue: true
       - key: ACCESS_CODE # optional, 8 characters or more: only those who know it can use Navio
         sync: false
-      # Render does not document this number. 1 is the safe start: too low only makes visitors
-      # share limits (or be refused), too high lets anyone forge their address and escape them.
-      # After the first deployment, open Navio from a normal browser and read the log: raise
-      # this only up to the number of X-Forwarded-For entries it reports for that visit.
+      # Measured on Render: the log reported 3 X-Forwarded-For entries for a normal visit.
+      # Too low, every relay connection is refused; too high, anyone can forge their address.
       - key: TRUST_PROXY_HOPS
-        value: "1"
+        value: "3"
       - key: RELAY_CONNECTIONS_TOTAL
         value: "60"
       - key: RELAY_MB_PER_IP_PER_DAY
