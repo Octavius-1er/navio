@@ -36,6 +36,15 @@ test("a token only works for the address that asked for it", async (t) => {
   assert.ok((await openSocket(navio, path, { headers: { "x-forwarded-for": "6.6.6.6, 5.5.5.5" } })).ws);
 });
 
+test("an upgrade may carry a shorter proxy chain than the token request", async (t) => {
+  const navio = await startNavio(t, { env: { TRUST_PROXY_HOPS: "3" } });
+  const path = await tokenPath(navio, { "x-forwarded-for": "5.5.5.5, 10.0.0.1, 10.0.0.2" });
+  assert.ok((await openSocket(navio, path, { headers: { "x-forwarded-for": "5.5.5.5" } })).ws);
+  assert.equal((await openSocket(navio, path, { headers: { "x-forwarded-for": "6.6.6.6" } })).status, 403);
+  assert.equal((await openSocket(navio, path, { headers: { "x-forwarded-for": "5.5.5.5, 6.6.6.6" } })).status, 403);
+  assert.equal((await openSocket(navio, path)).status, 403);
+});
+
 test("relays data both ways and reports the end of a stream", async (t) => {
   const navio = await startNavio(t, { target: await startTcp(t, echo) });
   const client = await connectWisp(navio);
