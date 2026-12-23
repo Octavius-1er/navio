@@ -1,0 +1,8 @@
+:root { color-scheme: light dark; }
+body { margin: 0; height: 100dvh; display: flex; flex-direction: column; font: 14px system-ui; }
+#bar { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #8888; }
+main { flex: 1; min-height: 0; display: flex; }
+#view { flex: 1; padding: 24px; }
+#panel { width: 420px; border-inline-start: 1px solid #8888; }
+#panel[hidden] { display: none; }
+@media (max-width: 700px) { #view { display: none; } #panel { width: 100%; } #panel[hidden] + *, main:has(#panel[hidden]) #view { display: block; } }

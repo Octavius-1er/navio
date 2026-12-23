@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>Page one</title><link rel="icon" href="/icon.svg">
+<h1>One</h1>
+<a id="next" href="/two.html">two</a>
+<a id="blank" href="/two.html?blank" target="_blank">blank</a>
+<a id="cancelled" href="/two.html?cancelled" target="_blank">cancelled</a>
+<a id="stopped" href="/two.html?stopped" target="_blank">stopped</a>
+<a id="stopcancel" href="/two.html?stopcancel" target="_blank">stopcancel</a>
+<a id="named" href="/two.html?named" target="inner">named</a>
+<button id="open">open</button><button id="popup">popup</button><button id="later">later</button>
+<button id="many">many</button><button id="detached">detached</button><button id="double" onclick="window.open('/two.html?double')">double</button>
+<button id="back">back</button><button id="push">push</button>
+<a href="/two.html?double" target="_blank" id="doublelink" onclick="window.open('/two.html?double')">double link</a>
+<input id="text"><div id="out"></div><div style="height:3000px"></div>
+<iframe name="inner" src="/inner.html"></iframe>
+<script>
+const on = (id, fn) => document.getElementById(id).addEventListener("click", fn);
+on("cancelled", (e) => e.preventDefault());
+on("stopped", (e) => e.stopPropagation());
+on("stopcancel", (e) => { e.stopPropagation(); e.preventDefault(); });
+on("open", () => { window.opened = window.open("/two.html?open"); });
+on("popup", () => { window.pop = window.open("/popup.html", "login", "width=400,height=300"); });
+on("later", () => { const w = window.open(); setTimeout(() => { w.location = "/two.html?later"; }, 200); });
+on("many", () => { for (let i = 0; i < 20; i++) window.open("/two.html?many" + i); });
+on("detached", () => { const a = document.createElement("a"); a.href = "/two.html?detached"; a.target = "_blank"; a.click(); });
+on("back", () => history.back());
+on("push", () => history.pushState({ n: 1 }, "", "/pushed"));
+addEventListener("message", (e) => { document.getElementById("out").textContent = e.origin + " " + e.data; });
+addEventListener("popstate", () => { document.title = "popstate"; });
+</script>

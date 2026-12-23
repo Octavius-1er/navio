@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>Forms</title>
+<form id="login" action="/login" method="post">
+  <input type="hidden" name="csrf" value="HIDDEN"><input name="email" type="email"><input name="pw" type="password">
+  <input name="otp" autocomplete="one-time-code"><input type="file" name="doc"><button id="go">Log in</button></form>
+<div id="loose"><p><input id="user" placeholder="Identifiant"></p><p><input id="pass" type="password"></p><button id="show">Afficher</button><button id="fetch">Se connecter</button></div>
+<form id="pay"><input name="fullname" autocomplete="name"><input name="phone" type="tel"><input name="adresse">
+  <input name="cardNumber"><input name="cvc" type="password"><input name="ref"><input name="cc-name" autocomplete="cc-name">
+  <label>Numéro de carte <input name="n1"></label><button>Pay</button></form>
+<form id="search"><input name="q"><button>Search</button></form>
+<form id="signup"><input name="firstName"><input name="lastName"><input name="mail"><input type="password" name="p1"><input type="password" name="p2"><button>Create</button></form>
+<form id="step1"><input name="identifier" type="email"><button>Next</button></form>
+<form id="step2"><input type="password" name="only"><button>Next</button></form>
+<script>
+for (const form of document.querySelectorAll("form:not(#login)")) form.addEventListener("submit", (e) => e.preventDefault());
+document.getElementById("fetch").onclick = () => { document.getElementById("pass").value = ""; };
+</script>

@@ -1,0 +1,8 @@
+html, body, #tabs { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+#tabs { position: relative; }
+/* Hidden tabs keep their size (visibility, not display), so pages keep their layout and scroll position. */
+#tabs > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; visibility: hidden; }
+#tabs > iframe.selected { visibility: visible; }
+#notice { margin: 15vh auto; max-width: 32rem; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; text-align: center; }
+.toast { position: fixed; z-index: 1; left: 50%; bottom: 1rem; translate: -50%; box-sizing: border-box; max-width: calc(100% - 2rem); margin: 0; padding: .6rem 1rem;
+  border-radius: .5rem; background: #222; color: #fff; font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }

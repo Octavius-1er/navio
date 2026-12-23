@@ -1,0 +1,64 @@
+# Two free web services from one repository: the app origin and the content origin must be
+# different sites. onrender.com is on the Public Suffix List, so two subdomains are enough.
+#
+# Hobby workspaces include 5 GB of outbound traffic a month, and every relayed byte counts:
+# that is only a few hours of video for all visitors together. The caps on navio-content
+# below slow that down. They live in memory and start again at zero on each restart.
+services:
+  - type: web
+    name: navio-app
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --omit=dev --ignore-scripts
+    startCommand: node server/index.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ROLE
+        value: app
+      # Its own origin comes from RENDER_EXTERNAL_HOSTNAME, which Render sets.
+      # With a custom domain, set APP_ORIGIN and CONTENT_ORIGIN by hand on both services.
+      - key: CONTENT_ORIGIN
+        fromService:
+          type: web
+          name: navio-content
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: SOURCE_URL # public address of this repository, required by the AGPL
+        sync: false
+      - key: ABUSE_CONTACT
+        sync: false
+
+  - type: web
+    name: navio-content
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --omit=dev --ignore-scripts
+    startCommand: node server/index.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ROLE
+        value: content
+      - key: APP_ORIGIN
+        fromService:
+          type: web
+          name: navio-app
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: TOKEN_SECRET
+        generateValue: true
+      # Render does not document this number. 1 is the safe start: too low only makes visitors
+      # share limits (or be refused), too high lets anyone forge their address and escape them.
+      # After the first deployment, open Navio from a normal browser and read the log: raise
+      # this only up to the number of X-Forwarded-For entries it reports for that visit.
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: RELAY_CONNECTIONS_TOTAL
+        value: "60"
+      - key: RELAY_MB_PER_IP_PER_DAY
+        value: "1000"
+      - key: RELAY_MB_TOTAL_PER_DAY
+        value: "2000"

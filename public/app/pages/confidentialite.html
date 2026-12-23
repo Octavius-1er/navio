@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Ce que Navio garde, où, et ce que son serveur peut voir.">
+  <title>Confidentialité – Navio</title>
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/pages/pages.css">
+</head>
+<body>
+  <header>
+    <a class="home" href="/">Navio</a>
+    <nav aria-label="Pages d’information"><ul>
+      <li><a href="/pages/aide.html">Aide</a></li>
+      <li><a href="/pages/confidentialite.html" aria-current="page">Confidentialité</a></li>
+      <li><a href="/pages/conditions.html">Conditions d’utilisation</a></li>
+      <li><a href="/pages/mentions-legales.html">Mentions légales</a></li>
+      <li><a href="/pages/signaler.html">Signaler un problème</a></li>
+    </ul></nav>
+  </header>
+  <main>
+    <h1>Confidentialité</h1>
+    <p>Cette page décrit ce que fait réellement Navio. Elle ne promet ni anonymat, ni sécurité totale.</p>
+
+    <h2>Ce qui reste dans votre navigateur</h2>
+    <ul>
+      <li><strong>Le coffre</strong> : mots de passe et profils. Il est chiffré avec votre mot de passe maître et n’est pas envoyé au serveur.</li>
+      <li><strong>L’historique, les favoris, les onglets et vos réglages</strong>, dont la liste des sites jamais enregistrés. Ils ne sont pas chiffrés.</li>
+      <li><strong>Les cookies et autres données des sites visités</strong> dans Navio, qui vous gardent connecté. Ils ne sont pas chiffrés non plus.</li>
+    </ul>
+    <p>Une personne qui utilise le même appareil et la même session peut donc voir votre historique et vos connexions. Navio n’a pas de compte et n’utilise pas d’outil de mesure d’audience.</p>
+
+    <h2>Ce que voit le serveur relais</h2>
+    <p>Un navigateur ne peut pas ouvrir directement tous les sites à l’intérieur d’une page. Navio fait donc passer les connexions par un serveur relais.</p>
+    <div class="table"><table>
+      <thead><tr><th scope="col">Information</th><th scope="col">Le relais la voit-il ?</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Nom des sites (exemple.fr)</th><td>Oui</td></tr>
+        <tr><th scope="row">Heure et quantité de données</th><td>Oui</td></tr>
+        <tr><th scope="row">Votre adresse IP</th><td>Oui</td></tr>
+        <tr><th scope="row">Contenu d’une page en https</th><td>Non, il est chiffré entre votre navigateur et le site</td></tr>
+        <tr><th scope="row">Contenu d’une page en http</th><td>Oui, y compris ce que vous y tapez</td></tr>
+        <tr><th scope="row">Contenu du coffre</th><td>Non</td></tr>
+      </tbody>
+    </table></div>
+    <p>Votre adresse IP est gardée en mémoire vive pour limiter les abus : nombre de connexions et volume de données. Le programme de Navio ne l’écrit pas dans un fichier et n’inscrit pas les sites visités dans son journal. L’hébergeur du serveur peut tenir ses propres journaux.</p>
+    <p>Durées de conservation : <mark>[À COMPLÉTER : durée des compteurs en mémoire et des journaux de l’hébergeur]</mark>.</p>
+
+    <h2>Ce que voient les sites</h2>
+    <p>Les sites que vous ouvrez reçoivent en général l’adresse du serveur de Navio à la place de la vôtre. Cela ne vous rend pas anonyme : ils voient ce que vous y faites, vous reconnaissent si vous vous connectez, et peuvent utiliser d’autres moyens d’identification. Chaque site applique sa propre politique. Vos recherches sont envoyées au moteur de recherche choisi.</p>
+
+    <h2>Les limites à connaître</h2>
+    <ul>
+      <li><strong>La confiance envers l’exploitant.</strong> Le code de Navio est envoyé par le serveur à chaque visite. La personne qui exploite ce serveur, ou quelqu’un qui en prendrait le contrôle, pourrait en théorie le modifier, par exemple pour capter un mot de passe maître.</li>
+      <li><strong>La séparation des sites.</strong> Les sites ouverts dans Navio partagent un même espace et sont moins bien isolés que dans un navigateur ordinaire. Le coffre est rangé à part, dans un espace auquel le navigateur ne leur donne pas accès.</li>
+      <li><strong>Les ordinateurs partagés.</strong> Votre propre navigateur peut garder une trace des formulaires envoyés, mots de passe compris, dans ses fichiers de session sur l’ordinateur. Nous l’avons constaté avec Chrome après une connexion ordinaire. « Tout effacer » ne supprime pas forcément ces traces. Ne vous connectez donc pas à vos comptes sur un ordinateur partagé ou public.</li>
+      <li><strong>L’appareil.</strong> Un logiciel espion ou une extension malveillante peut lire ce que vous tapez, dans Navio comme ailleurs.</li>
+    </ul>
+
+    <h2>Effacer vos données</h2>
+    <p>« Tout effacer », dans les réglages, supprime le coffre, l’historique, les favoris, les onglets et les connexions aux sites. Pour retirer absolument tout, effacez aussi les données de Navio dans les réglages de votre navigateur habituel.</p>
+
+    <h2>Responsable et demandes</h2>
+    <dl>
+      <dt>Responsable du traitement</dt><dd><mark>[À COMPLÉTER : nom de l’éditeur]</mark></dd>
+      <dt>Contact pour vos données</dt><dd><mark>[À COMPLÉTER : adresse de contact]</mark></dd>
+      <dt>Hébergeur et pays des serveurs</dt><dd><mark>[À COMPLÉTER : hébergeur et localisation]</mark></dd>
+      <dt>Base légale et droits applicables</dt><dd><mark>[À COMPLÉTER : base légale, droits et autorité de contrôle, à faire vérifier]</mark></dd>
+      <dt>Dernière mise à jour</dt><dd><mark>[À COMPLÉTER : date]</mark></dd>
+    </dl>
+  </main>
+  <footer><p>Navio n’est affilié à aucun des sites que l’on peut ouvrir avec lui.</p></footer>
+</body>
+</html>

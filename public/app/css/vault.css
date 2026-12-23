@@ -1,0 +1,135 @@
+.nv-root {
+  color-scheme: light dark;
+  --nv-bg: var(--navio-bg, light-dark(#ffffff, #17191c));
+  --nv-fg: var(--navio-fg, light-dark(#1b1f24, #e9ebee));
+  --nv-surface: var(--navio-surface, light-dark(#f3f5f7, #22262b));
+  --nv-border: var(--navio-border, light-dark(#c9d0d8, #3d444d));
+  --nv-accent: var(--navio-accent, light-dark(#0b5cad, #7db8f5));
+  --nv-danger: var(--navio-danger, light-dark(#b3261e, #ff9a91));
+  --nv-muted: color-mix(in srgb, var(--nv-fg) 74%, var(--nv-bg));
+  color: var(--nv-fg);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-align: start;
+}
+.nv-root, .nv-root * { box-sizing: border-box; }
+.nv-root [hidden] { display: none; }
+.nv-root p, .nv-root h2, .nv-root h3, .nv-root h4, .nv-root ul, .nv-root dl, .nv-root dd { margin: 0; }
+.nv-root ul { padding: 0; list-style: none; }
+
+.nv-title { font-size: 18px; line-height: 1.3; font-weight: 650; }
+.nv-title:focus { outline: none; }
+.nv-subtitle { font-size: 15px; font-weight: 650; }
+.nv-lead { font-size: 15px; font-weight: 550; }
+.nv-hint { color: var(--nv-muted); font-size: 13px; }
+.nv-strong { font-weight: 600; }
+.nv-mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.nv-untrusted { overflow-wrap: anywhere; }
+.nv-notice, .nv-warning { padding: 8px 12px; border-radius: 6px; background: var(--nv-surface); font-size: 13px; }
+.nv-warning { background: color-mix(in srgb, var(--nv-danger) 12%, var(--nv-bg)); }
+.nv-error { color: var(--nv-danger); font-weight: 550; }
+.nv-error:empty { display: none; }
+
+.nv-btn {
+  min-height: 34px; padding: 5px 12px; border: 1px solid var(--nv-border); border-radius: 6px;
+  background: var(--nv-bg); color: var(--nv-fg); font: inherit; font-weight: 550; cursor: pointer;
+}
+.nv-btn:hover { background: var(--nv-surface); }
+.nv-btn-primary { background: var(--nv-accent); border-color: var(--nv-accent); color: var(--nv-bg); }
+.nv-btn-primary:hover { background: color-mix(in srgb, var(--nv-accent) 86%, var(--nv-fg)); }
+.nv-btn-danger { background: var(--nv-danger); border-color: var(--nv-danger); color: var(--nv-bg); }
+.nv-btn-danger:hover { background: color-mix(in srgb, var(--nv-danger) 86%, var(--nv-fg)); }
+.nv-btn-quiet, .nv-btn-quiet-danger { border-color: transparent; background: transparent; color: var(--nv-accent); padding-inline: 8px; }
+.nv-btn-quiet-danger { color: var(--nv-danger); }
+.nv-btn[aria-disabled="true"] { opacity: .65; cursor: progress; }
+.nv-root :is(button, input, select, textarea, summary, a):focus-visible { outline: 2px solid var(--nv-accent); outline-offset: 2px; }
+
+.nv-field { display: grid; gap: 4px; min-width: 0; }
+.nv-field label { font-weight: 550; }
+.nv-field-inline { grid-template-columns: auto 1fr 2.5em; align-items: center; gap: 12px; }
+.nv-count { font-variant-numeric: tabular-nums; text-align: end; }
+.nv-input {
+  width: 100%; min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid color-mix(in srgb, var(--nv-fg) 50%, var(--nv-bg));
+  border-radius: 6px; background: var(--nv-bg); color: var(--nv-fg); font: inherit; font-size: 16px;
+}
+textarea.nv-input { resize: vertical; }
+.nv-input[aria-invalid] { border-color: var(--nv-danger); }
+.nv-input-row { display: flex; gap: 4px; align-items: center; }
+.nv-input-row .nv-btn { flex: none; min-width: 84px; }
+.nv-range { width: 100%; accent-color: var(--nv-accent); }
+.nv-check { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--nv-accent); }
+.nv-check-row { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.nv-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.nv-details { border: 1px solid var(--nv-border); border-radius: 6px; padding: 8px 12px; }
+.nv-details summary { cursor: pointer; font-weight: 550; }
+.nv-details[open] > * + * { margin-top: 10px; }
+.nv-toolbar, .nv-actions, .nv-entry-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.nv-actions { justify-content: flex-end; }
+
+/* Save bar: part of the toolbar, never over the page */
+.nv-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px;
+  background: var(--nv-surface); border-bottom: 1px solid var(--nv-border);
+}
+.nv-bar-text { flex: 1 1 280px; min-width: 0; }
+.nv-bar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.nv-bar-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.nv-bar-choice .nv-input { width: auto; max-width: 100%; font-size: 14px; }
+.nv-bar .nv-error { flex-basis: 100%; }
+
+/* Dialogs hang from the very top of the window, over the toolbar, where a page cannot draw */
+.nv-dialog {
+  position: fixed; inset: 0 0 auto; width: min(100%, 520px); max-width: none; max-height: calc(100dvh - 12px);
+  margin: 0 auto; padding: 0; overflow: auto; border: 1px solid var(--nv-border); border-top: 0;
+  border-radius: 0 0 12px 12px; background: var(--nv-bg); box-shadow: 0 12px 40px rgb(0 0 0 / .3);
+}
+.nv-dialog-wide { width: min(100%, 640px); }
+.nv-dialog::backdrop { background: rgb(0 0 0 / .5); }
+.nv-form { display: grid; gap: 14px; padding: 20px; }
+.nv-bullets.nv-bullets { padding-inline-start: 20px; list-style: disc; }
+.nv-current { display: grid; gap: 8px; justify-items: start; padding: 12px; border: 1px solid var(--nv-danger); border-radius: 6px; }
+.nv-current-row { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(0, 3fr); gap: 8px; }
+.nv-current .nv-profile { width: 100%; }
+.nv-current dt { color: var(--nv-muted); }
+.nv-rows { display: grid; gap: 8px; }
+.nv-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; gap: 8px; align-items: center; }
+
+/* Panels */
+.nv-panel { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--nv-bg); }
+.nv-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--nv-border); }
+.nv-panel-content { flex: 1; min-height: 0; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.nv-panel-content > * { flex: none; }
+.nv-empty { display: grid; gap: 12px; justify-items: start; }
+.nv-results { display: grid; gap: 20px; min-width: 0; }
+.nv-section { display: grid; gap: 10px; justify-items: start; padding-top: 16px; border-top: 1px solid var(--nv-border); }
+.nv-section > * { max-width: 100%; }
+.nv-section > :is(.nv-list, .nv-group) { width: 100%; }
+.nv-panel-content > .nv-section:first-child { padding-top: 0; border-top: 0; }
+.nv-group { min-width: 0; }
+.nv-group-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; font-weight: 650; }
+.nv-tag { padding: 0 8px; border: 1px solid var(--nv-accent); border-radius: 10px; color: var(--nv-accent); font-size: 12px; }
+.nv-entry { display: grid; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--nv-border); }
+.nv-entry:last-child { border-bottom: 0; }
+.nv-entry-line { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 4px 0; }
+.nv-entry-text { display: grid; gap: 2px; min-width: 0; }
+.nv-secret { color: var(--nv-muted); }
+.nv-secret .nv-mono { color: var(--nv-fg); }
+.nv-note { color: var(--nv-muted); font-size: 13px; }
+.nv-entry-actions { gap: 4px 6px; }
+.nv-entry-actions .nv-btn { min-height: 32px; padding-block: 3px; font-size: 13px; }
+.nv-quiet-row { margin-inline-start: -9px; } /* lines the text up with the rest */
+.nv-section > .nv-btn-quiet-danger { margin-inline-start: -9px; }
+.nv-profile-row { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr) auto; gap: 8px; align-items: center; }
+.nv-profile-row dt { color: var(--nv-muted); }
+.nv-links { display: grid; gap: 6px; }
+.nv-root a { color: var(--nv-accent); }
+
+@media (max-width: 480px) {
+  .nv-form { padding: 16px; }
+  .nv-bar-actions { width: 100%; }
+  .nv-bar-actions .nv-btn-quiet { margin-inline-start: -9px; }
+  .nv-row { grid-template-columns: minmax(0, 1fr) auto; padding-bottom: 8px; border-bottom: 1px solid var(--nv-border); }
+  .nv-row .nv-input:first-child { grid-column: 1 / -1; }
+}
+@media (forced-colors: active) {
+  .nv-btn { border-color: ButtonText; }
+}

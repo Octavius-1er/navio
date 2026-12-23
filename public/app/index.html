@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Navio</title>
+  <meta name="description" content="Navio, un navigateur dans votre navigateur. Sans compte et sans installation.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#d3e2e6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a171d" media="(prefers-color-scheme: dark)">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/vault.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <header id="bars">
+    <div id="tabbar">
+      <button type="button" id="tabs-previous" class="icon-button" data-icon="left" tabindex="-1" aria-label="Faire défiler les onglets vers la gauche" hidden></button>
+      <div id="tabs" role="tablist" aria-label="Onglets"></div>
+      <button type="button" id="tabs-next" class="icon-button" data-icon="right" tabindex="-1" aria-label="Faire défiler les onglets vers la droite" hidden></button>
+      <button type="button" id="new-tab" class="icon-button" data-icon="plus" aria-label="Nouvel onglet" title="Nouvel onglet (Alt+T)" aria-keyshortcuts="Alt+T"></button>
+      <span id="temporary-mark" hidden><span data-icon="mask"></span><span class="wide-only">Session temporaire</span></span>
+    </div>
+    <div id="toolbar" role="group" aria-label="Navigation">
+      <button type="button" id="back" class="icon-button" data-icon="back" aria-label="Page précédente" title="Page précédente (Alt+←)"></button>
+      <button type="button" id="forward" class="icon-button wide-only" data-icon="forward" aria-label="Page suivante" title="Page suivante (Alt+→)"></button>
+      <button type="button" id="reload" class="icon-button" data-icon="reload" aria-label="Actualiser la page" title="Actualiser la page (Alt+R)"></button>
+      <button type="button" id="home" class="icon-button wide-only" data-icon="home" aria-label="Page de démarrage" title="Page de démarrage"></button>
+      <form id="address-form" class="omnibox" role="search" autocomplete="off">
+        <button type="button" id="site-button" class="icon-button" data-icon="info" aria-label="Informations sur ce site" title="Informations sur ce site" aria-haspopup="dialog"></button>
+        <div id="address-field">
+          <input id="address" type="text" inputmode="url" maxlength="8192" aria-label="Adresse ou recherche" placeholder="Adresse ou recherche" aria-keyshortcuts="Alt+L">
+          <div id="address-view" aria-hidden="true" hidden><span id="address-host"><bdi></bdi></span><span id="address-rest"></span></div>
+        </div>
+        <button type="button" id="bookmark" class="icon-button" data-icon="star" aria-label="Ajouter aux favoris" aria-pressed="false" title="Ajouter aux favoris (Alt+D)"></button>
+      </form>
+      <button type="button" id="menu-button" class="icon-button" data-icon="menu" aria-label="Menu de Navio" title="Menu" aria-haspopup="menu" aria-expanded="false" aria-controls="menu"></button>
+      <div id="menu" role="menu" aria-label="Menu de Navio" hidden></div>
+      <div id="progress" aria-hidden="true" hidden></div>
+    </div>
+  </header>
+
+  <div id="prompt" hidden></div>
+
+  <main id="stage">
+    <div id="view" role="tabpanel" aria-label="Page affichée"></div>
+
+    <div id="start" hidden>
+      <div id="start-inner">
+        <h1><img src="/img/logo.svg" alt="" width="56" height="56">Navio</h1>
+        <div id="start-status" role="status" hidden></div>
+        <p id="start-temporary" hidden>Session temporaire&nbsp;: Navio n’enregistre ni historique, ni onglets, et ne propose pas de garder vos mots de passe. Les sites peuvent quand même laisser des cookies. «&nbsp;Tout effacer&nbsp;», dans le menu, les supprime.</p>
+        <form id="start-form" class="omnibox" role="search" autocomplete="off">
+          <span data-icon="search"></span>
+          <input id="start-input" type="text" maxlength="8192" aria-label="Rechercher ou saisir une adresse" placeholder="Rechercher ou saisir une adresse">
+          <label id="start-engine-label"><span class="visually-hidden">Moteur de recherche</span><select id="start-engine"></select></label>
+        </form>
+        <section aria-labelledby="start-shortcuts-title">
+          <div class="section-head">
+            <h2 id="start-shortcuts-title">Raccourcis</h2>
+            <button type="button" id="start-restore" class="text-button" hidden>Rétablir la liste d’origine</button>
+            <button type="button" id="start-edit" class="text-button" aria-pressed="false">Modifier</button>
+          </div>
+          <ul id="start-tiles"></ul>
+        </section>
+        <section id="start-recent" aria-labelledby="start-recent-title" hidden>
+          <div class="section-head"><h2 id="start-recent-title">Sites récents</h2></div>
+          <ul id="start-recent-list"></ul>
+        </section>
+        <p id="start-notice"><span data-icon="warn"></span><span>N’utilisez pas Navio pour votre banque ni pour votre messagerie principale. Tous les sites ouverts ici partagent le même espace&nbsp;: ils ne sont pas aussi bien séparés que dans un vrai navigateur.</span></p>
+      </div>
+    </div>
+
+    <div id="status" hidden></div>
+    <aside id="side" hidden></aside>
+    <div id="panel" hidden></div>
+  </main>
+
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <div id="live" class="visually-hidden" aria-live="polite"></div>
+  <noscript>Navio a besoin de JavaScript pour fonctionner.</noscript>
+</body>
+</html>

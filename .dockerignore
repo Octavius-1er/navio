@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+.DS_Store
+.dockerignore
+Dockerfile
+node_modules
+test
+test-results
+render.yaml
