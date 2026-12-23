@@ -4,7 +4,7 @@ import { Resolver, lookup } from "node:dns/promises";
 import net from "node:net";
 import { server as wisp, logging, packet } from "@mercuryworkshop/wisp-js/server";
 import { isAllowedHostname, isPublicAddress, normalizeHostname } from "./addresses.js";
-import { clientKey } from "./client-ip.js";
+import { addressKey, cleanAddress, clientKey } from "./client-ip.js";
 import { count, describeError, log } from "./log.js";
 import { RelaySocket } from "./relay-socket.js";
 import { safeHost } from "./safe-search.js";
@@ -23,6 +23,20 @@ const MAX_PENDING_TOTAL = 128 * 1024 * 1024;
 const MAX_CLIENT_BUFFER = 4 * 1024 * 1024;
 const PING_SECONDS = 25;
 const DEAD_AFTER = 80_000;
+// Helps to set up a new host: which X-Forwarded-For entry, if any, the token was made for. Never an address.
+let badTokens = 0;
+function reportBadToken(config, req, token) {
+  if (badTokens >= 3) return;
+  badTokens++;
+  const header = req.headers["x-forwarded-for"];
+  const entries = header ? header.split(",") : [];
+  const matches = entries.map((_, i) => i + 1)
+    .filter((hop) => verifyToken(config.tokenSecret, token, addressKey(cleanAddress(entries[entries.length - hop]))));
+  const direct = verifyToken(config.tokenSecret, token, addressKey(cleanAddress(req.socket.remoteAddress)));
+  log(`refused connection: X-Forwarded-For has ${entries.length} entries, token matches entry ${matches.join(",") || "none"} ` +
+    `from the right, direct address ${direct ? "matches" : "differs"}`);
+}
+
 // "~open" is added by the shell when the visitor turned safe mode off. A preference, not a permission: not signed.
 const TOKEN_PATH = /^\/wisp\/([A-Za-z0-9._-]{1,128})(~open)?\/$/;
 
@@ -215,7 +229,10 @@ export function createRelay({ config, limits, dns = createResolver(), connect = 
       if (!config.relayEnabled || closing) return refuse(socket, 503, "upgrade_disabled");
       if (req.headers.origin !== config.contentOrigin) return refuse(socket, 403, "upgrade_bad_origin");
       const key = clientKey(req, config.trustProxyHops);
-      if (!verifyToken(config.tokenSecret, token, key)) return refuse(socket, 403, "upgrade_bad_token");
+      if (!verifyToken(config.tokenSecret, token, key)) {
+        reportBadToken(config, req, token);
+        return refuse(socket, 403, "upgrade_bad_token");
+      }
       const slot = limits.open(key);
       if (!slot) return refuse(socket, limits.refusal(key) === "client" ? 429 : 503, "upgrade_limited");
       socket.once("close", slot.release);
