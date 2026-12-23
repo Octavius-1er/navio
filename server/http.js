@@ -1,5 +1,6 @@
 // The two Express apps: headers, JSON routes and static files.
 import express from "express";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { scramjetPath } from "@mercuryworkshop/scramjet/path";
@@ -73,7 +74,16 @@ const REFUSALS = {
   client: [429, "Limite atteinte pour votre connexion. Fermez des onglets Navio ou réessayez plus tard."],
   rate: [429, "Trop de demandes. Réessayez dans une minute."],
   origin: [403, "Origine refusée."],
+  code_required: [401, "Un code d’accès est demandé."],
+  code_wrong: [401, "Code d’accès incorrect."],
 };
+
+const digest = (value) => createHash("sha256").update(value.normalize("NFC")).digest();
+
+/** The code travels percent-encoded, since a header only holds Latin-1. */
+function sentCode(req) {
+  try { return decodeURIComponent(req.get("x-navio-code") ?? ""); } catch { return "?"; }
+}
 
 export function createContent(config, limits) {
   // No script policy here: Scramjet needs eval, blobs and inline scripts.
@@ -101,6 +111,15 @@ export function createContent(config, limits) {
     reportForwardedFor(req, config.trustProxyHops);
     const key = clientKey(req, config.trustProxyHops);
     if (!limits.takeToken(key)) return refuse("rate");
+    if (config.accessCode) {
+      const code = sentCode(req);
+      if (!code) return refuse("code_required");
+      if (!limits.mayGuess(key)) return refuse("rate");
+      if (!timingSafeEqual(digest(code), digest(config.accessCode))) {
+        limits.wrongGuess(key);
+        return refuse("code_wrong");
+      }
+    }
     const refusal = limits.refusal(key);
     if (refusal) return refuse(refusal);
     const { token, expiresAt } = createToken(config.tokenSecret, key);

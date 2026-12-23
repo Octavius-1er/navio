@@ -43,10 +43,22 @@ async function start(post, commands) {
   const relay = new Relay({
     onTransport: (transport) => controller?.setTransport(transport),
     onQuota: (message) => { if (controller) post("fatal", { code: "relay", message }); },
+    onDenied: (message) => { if (controller) post("fatal", { code: "access", message }); }, // the code changed meanwhile
   });
+  /** A private Navio: ask the app for the code until the relay accepts it. */
+  const connect = async () => {
+    for (;;) {
+      try { return await relay.start(); } catch (cause) {
+        if (!cause.denied) throw new ShellError("relay", cause.message, cause);
+        const code = new Promise((resolve) => { commands.access = resolve; });
+        post("fatal", { code: "access", message: cause.message });
+        relay.setCode(await code);
+      }
+    }
+  };
   const [serviceworker] = await Promise.all([
     startWorker(),
-    relay.start().catch((cause) => { throw new ShellError("relay", cause.message, cause); }),
+    connect(),
   ]);
   controller = new $scramjetController.Controller({ serviceworker, transport: relay.transport });
   followWorker(controller);
@@ -69,11 +81,15 @@ if (parent === window) {
   let post = null;
   try {
     const appOrigin = await readAppOrigin();
-    const commands = { appOrigin, early: [], run: null };
+    const commands = { appOrigin, early: [], run: null, access: null };
     post = connectApp({
       target: parent,
       appOrigin,
-      onMessage: (message) => { if (commands.run) commands.run(message); else commands.early.push(message); },
+      onMessage: (message) => {
+        if (message.type === "access") commands.access?.(message.code);
+        else if (commands.run) commands.run(message);
+        else commands.early.push(message);
+      },
     });
     await start(post, commands);
   } catch (error) {

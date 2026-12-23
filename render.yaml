@@ -50,6 +50,8 @@ services:
           envVarKey: RENDER_EXTERNAL_HOSTNAME
       - key: TOKEN_SECRET
         generateValue: true
+      - key: ACCESS_CODE # optional, 8 characters or more: only those who know it can use Navio
+        sync: false
       # Render does not document this number. 1 is the safe start: too low only makes visitors
       # share limits (or be refused), too high lets anyone forge their address and escape them.
       # After the first deployment, open Navio from a normal browser and read the log: raise

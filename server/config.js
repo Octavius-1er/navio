@@ -1,5 +1,5 @@
 // Reads and validates the environment. Nothing else in the server touches process.env.
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 const MB = 1024 * 1024;
@@ -66,6 +66,11 @@ export function loadConfig(env = process.env) {
   const secret = text(env, "TOKEN_SECRET");
   if (secret && secret.length < 16) throw new Error("TOKEN_SECRET must have at least 16 characters");
 
+  // Optional: without it anyone may use the relay. Changing it also voids the tokens already given.
+  const accessCode = text(env, "ACCESS_CODE").normalize("NFC");
+  if (accessCode && (accessCode.length < 8 || accessCode.length > 100)) throw new Error("ACCESS_CODE must have 8 to 100 characters");
+  const signing = secret || randomBytes(32).toString("base64");
+
   const local = [appOrigin, contentOrigin].every(
     (origin) => !origin || ["localhost", "127.0.0.1"].includes(new URL(origin).hostname),
   );
@@ -78,7 +83,8 @@ export function loadConfig(env = process.env) {
     contentPort: integer(env, "CONTENT_PORT", 3001, 0, 65535),
     appOrigin,
     contentOrigin,
-    tokenSecret: secret || randomBytes(32).toString("base64"),
+    accessCode,
+    tokenSecret: accessCode ? createHmac("sha256", signing).update(accessCode).digest("base64") : signing,
     trustProxyHops: integer(env, "TRUST_PROXY_HOPS", 0, 0, 10),
     blockedHosts: text(env, "BLOCKED_HOSTS").split(/[\s,]+/).filter(Boolean),
     relayEnabled: !/^(false|0|no|off)$/i.test(text(env, "RELAY_ENABLED")),

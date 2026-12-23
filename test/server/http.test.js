@@ -59,6 +59,22 @@ test("https origins get Strict-Transport-Security", async (t) => {
   assert.match((await fetch(`${navio.app}/`)).headers.get("content-security-policy"), /frame-src https:\/\/navio-content\.example;/);
 });
 
+test("access code: no token without it, a few guesses a minute, a new code voids old tokens", async (t) => {
+  const code = "phare-à-la-mer-42";
+  const navio = await startNavio(t, { env: { ACCESS_CODE: code } });
+  const ask = async (value) => {
+    const response = await requestToken(navio, value === undefined ? {} : { "x-navio-code": encodeURIComponent(value) });
+    return [response.status, (await response.json()).code];
+  };
+  assert.deepEqual(await ask(), [401, "code_required"]);
+  assert.deepEqual(await ask(code), [200, undefined]);
+  for (let i = 0; i < 5; i++) assert.deepEqual(await ask(`essai-numero-${i}`), [401, "code_wrong"]);
+  assert.deepEqual(await ask(code), [429, "rate"]); // even the right one, or guessing would still work
+  assert.throws(() => loadConfig({ ACCESS_CODE: "court" }), /ACCESS_CODE/);
+  const secret = { TOKEN_SECRET: "s".repeat(32) };
+  assert.notEqual(loadConfig({ ...secret, ACCESS_CODE: code }).tokenSecret, loadConfig({ ...secret, ACCESS_CODE: `${code}!` }).tokenSecret);
+});
+
 test("relay-token: shape, origin and rate limit", async (t) => {
   const navio = await startNavio(t, { env: { RELAY_TOKENS_PER_MINUTE: "3" } });
   const response = await requestToken(navio);

@@ -1,6 +1,7 @@
 // In-memory limits, per client key and for the whole server. Days are UTC days.
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
+const WRONG_CODES_PER_MINUTE = 5;
 
 export class Limits {
   #clients = new Map(); // least recently used first
@@ -18,6 +19,14 @@ export class Limits {
   takeToken(key) {
     return this.#take(this.#client(key), "tokens", this.config.tokensPerMinute);
   }
+
+  /** False once this client has sent too many wrong access codes this minute. */
+  mayGuess(key) {
+    const client = this.#client(key);
+    return client.minute !== Math.floor(this.now() / MINUTE) || !(client.guesses >= WRONG_CODES_PER_MINUTE);
+  }
+
+  wrongGuess(key) { this.#take(this.#client(key), "guesses", WRONG_CODES_PER_MINUTE); }
 
   /** Why the client may not use the relay right now: "client", "total" or null. */
   refusal(key) {
@@ -64,7 +73,7 @@ export class Limits {
 
   #take(client, counter, max) {
     const minute = Math.floor(this.now() / MINUTE);
-    if (client.minute !== minute) Object.assign(client, { minute, tokens: 0, streams: 0 });
+    if (client.minute !== minute) Object.assign(client, { minute, tokens: 0, streams: 0, guesses: 0 });
     if (client[counter] >= max) return false;
     client[counter]++;
     return true;
@@ -81,7 +90,7 @@ export class Limits {
     if (client) {
       this.#clients.delete(key);
     } else {
-      client = { connections: 0, bytes: 0, day: 0, minute: 0, tokens: 0, streams: 0 };
+      client = { connections: 0, bytes: 0, day: 0, minute: 0, tokens: 0, streams: 0, guesses: 0 };
       if (this.#clients.size >= this.config.trackedIps) this.#evict();
     }
     this.#clients.set(key, client);

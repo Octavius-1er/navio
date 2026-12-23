@@ -38,6 +38,10 @@ Le relais voit les noms des sites visités, les heures et les volumes, ainsi que
 
 Il est activé par défaut et se coupe dans « Réglages ». Le relais se connecte alors aux adresses que DuckDuckGo, Google, Bing, Brave Search et YouTube réservent au filtrage des contenus pour adultes (`server/safe-search.js`). Qwant et les autres sites ne sont pas filtrés. Ce n'est pas un contrôle parental.
 
+## Code d'accès
+
+Laissez `ACCESS_CODE` vide pour un Navio ouvert à tous. Avec un code d'au moins 8 caractères (réglé sur le service « content »), le relais ne sert que les personnes qui le connaissent. Le changer redémarre le service et coupe les accès en cours. Il n'y a ni compte ni inscription, et ce n'est pas un mot de passe par personne.
+
 ## Mettre en ligne
 
 1. **Vérifiez que l'hébergeur accepte un proxy web public**, par écrit. Beaucoup l'interdisent, et les règles de Render sont ambiguës.

@@ -25,7 +25,7 @@ const INCOMING = {
   shortcut: { name: string(20) },
 };
 const OUTGOING = new Set([
-  "tab:create", "tab:navigate", "tab:select", "tab:close", "tab:back", "tab:forward", "tab:reload", "tab:stop", "tab:pause", "data:clear", "settings",
+  "tab:create", "tab:navigate", "tab:select", "tab:close", "tab:back", "tab:forward", "tab:reload", "tab:stop", "tab:pause", "data:clear", "settings", "access",
 ]);
 
 function valid(message) {

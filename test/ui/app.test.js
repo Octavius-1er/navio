@@ -442,6 +442,21 @@ run("mode sécurisé : actif par défaut, réglable et gardé", async (start) =>
   assert.deepEqual((await ui.log("settings")).map((m) => m.safe), [false]);
 });
 
+run("code d’accès : demandé une fois, gardé, redemandé s’il est faux", async (start) => {
+  const ui = await start(); const { page } = ui;
+  await ui.ready();
+  const refuse = async (message) => { await ui.say("fatal", { code: "access", message }); await page.waitForTimeout(80); };
+  await refuse("Ce Navio est réservé.");
+  await page.getByLabel("Code d’accès").fill("phare-à-la-mer");
+  await page.getByRole("button", { name: "Valider" }).click();
+  await page.waitForTimeout(400); await ui.ready(); // le cadre a été rechargé
+  await refuse("Ce Navio est réservé.");
+  assert.deepEqual((await ui.log("access")).map((m) => m.code), ["phare-à-la-mer"]);
+  await refuse("Ce code d’accès n’est pas le bon.");
+  assert.match(await page.locator("#start-status").innerText(), /pas le bon/);
+  assert.equal((await ui.log("access")).length, 1);
+});
+
 run("tab:history : boutons, et carte d’erreur conservée", async (start) => {
   const ui = await start({ behaviour: { history: true } }); const { page } = ui;
   await ui.ready();

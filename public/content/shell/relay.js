@@ -14,7 +14,10 @@ const REFUSALS = {
   client: "La limite d’utilisation de Navio est atteinte pour votre connexion. Fermez des onglets de Navio ou réessayez plus tard.",
   rate: "Trop de demandes en peu de temps. Réessayez dans une minute.",
   origin: "Le relais de Navio refuse cette adresse. Le site est mal configuré.",
+  code_required: "Ce Navio est réservé. Écrivez son code d’accès. Ce n’est pas le mot de passe de votre coffre.",
+  code_wrong: "Ce code d’accès n’est pas le bon. Réessayez.",
 };
+const DENIED = new Set(["code_required", "code_wrong"]);
 const FIRST_PACKET = 10_000;
 const REPEATABLE = new Set(["GET", "HEAD", "OPTIONS"]);
 
@@ -23,9 +26,9 @@ const REPEATABLE = new Set(["GET", "HEAD", "OPTIONS"]);
  * `final`: do not try again before `pause` milliseconds.
  */
 export class RelayDown extends Error {
-  constructor(message = NO_ANSWER, { unsent = false, final = false, pause = COOL_DOWN, cause } = {}) {
+  constructor(message = NO_ANSWER, { unsent = false, final = false, pause = COOL_DOWN, denied = false, cause } = {}) {
     super(message, { cause });
-    Object.assign(this, { unsent, final, pause });
+    Object.assign(this, { unsent, final, pause, denied });
   }
 }
 const quotaReached = () => new RelayDown(REFUSALS.client, { final: true, pause: 60_000 });
@@ -41,16 +44,17 @@ globalThis.WebSocket = class WebSocket extends NativeWebSocket {
   }
 };
 
-async function requestToken() {
+async function requestToken(code) {
   let response, body;
   try {
-    response = await fetch("/relay-token", { method: "POST", cache: "no-store", signal: AbortSignal.timeout(10_000) });
+    const headers = code ? { "x-navio-code": encodeURIComponent(code.toWellFormed()) } : {};
+    response = await fetch("/relay-token", { method: "POST", headers, cache: "no-store", signal: AbortSignal.timeout(10_000) });
     body = await response.json();
   } catch (cause) { throw new RelayDown(NO_ANSWER, { cause }); } // offline, restarting, or a host's own error page
   if (!response.ok) {
     if (!Object.hasOwn(REFUSALS, body?.code)) throw new RelayDown(NO_ANSWER, { cause: response.status });
     const seconds = Number(response.headers.get("retry-after"));
-    throw new RelayDown(REFUSALS[body.code], { final: true, pause: seconds > 0 ? Math.min(seconds, 120) * 1000 : COOL_DOWN });
+    throw new RelayDown(REFUSALS[body.code], { final: true, pause: seconds > 0 ? Math.min(seconds, 120) * 1000 : COOL_DOWN, denied: DENIED.has(body.code) });
   }
   const { path } = body;
   const life = body.expiresAt - (Date.parse(response.headers.get("date")) || Date.now()); // the clock here may be wrong
@@ -146,11 +150,13 @@ export class Relay {
   #failure = null;
   #timer = 0;
   #safe = true;
+  #code = "";
   #wake = () => {};
   transport = null;
 
   /** `onTransport(transport)`: the connection was replaced. `onQuota(message)`: nothing more can be loaded for now. */
-  constructor({ onTransport, onQuota }) {
+  constructor({ onTransport, onQuota, onDenied }) {
+    this.onDenied = onDenied;
     this.onTransport = onTransport;
     this.onQuota = onQuota;
     addEventListener("online", () => { this.#failure = null; this.#wake(); });
@@ -163,6 +169,12 @@ export class Relay {
   }
 
   start() { return this.#recover(); }
+
+  /** The access code of a private Navio, kept in memory only. */
+  setCode(code) {
+    this.#code = code;
+    this.#failure = null;
+  }
 
   /** Safe mode: the relay locks adult results out of search engines. Nothing new uses the previous connection. */
   setSafe(safe) {
@@ -192,7 +204,10 @@ export class Relay {
     return this.#recovering;
   }
 
-  #fail(error) { this.#failure = { error, at: Date.now(), until: Date.now() + error.pause }; }
+  #fail(error) {
+    this.#failure = { error, at: Date.now(), until: Date.now() + error.pause };
+    if (error.denied) this.onDenied?.(error.message);
+  }
 
   #quota(link) {
     if (link !== this.#link) return;
@@ -207,7 +222,7 @@ export class Relay {
       if (delay) await Promise.race([sleep(delay * (0.75 + Math.random() / 2)), new Promise((resolve) => { this.#wake = resolve; })]);
       let link;
       try {
-        link = new Link(await requestToken(), this.#safe, (which) => this.#quota(which));
+        link = new Link(await requestToken(this.#code), this.#safe, (which) => this.#quota(which));
         await link.open();
         return link;
       } catch (error) {

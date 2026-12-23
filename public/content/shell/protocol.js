@@ -10,6 +10,7 @@ const INCOMING = {
   "tab:back": { tabId }, "tab:forward": { tabId }, "tab:reload": { tabId }, "tab:stop": { tabId }, "tab:pause": { tabId },
   "data:clear": {},
   settings: { safe: (v) => typeof v === "boolean" },
+  access: { code: (v) => typeof v === "string" && v.length > 0 && v.length <= 100 },
 };
 
 export function validIncoming(data) {

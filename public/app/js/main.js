@@ -363,19 +363,29 @@ const FATAL = {
   relay: ["Les sites ne peuvent pas s’afficher pour l’instant", "Le serveur de Navio ne répond pas. Vérifiez votre connexion, puis réessayez dans une minute."],
   config: ["Navio est injoignable", "La configuration n’a pas pu être chargée. Vérifiez votre connexion, puis réessayez."],
   timeout: ["Le serveur met trop de temps à répondre", "Il n’a pas répondu après plusieurs minutes. Réessayez maintenant ou un peu plus tard."],
+  access: ["Code d’accès", "Ce Navio est réservé. Écrivez son code d’accès. Ce n’est pas le mot de passe de votre coffre."],
   unknown: ["Un problème est survenu", "Navio n’a pas pu préparer l’affichage des sites. Réessayez\u00a0; si le problème continue, signalez-le depuis le menu."],
 };
 
-function statusCard({ kind, title, text, detail = "", retry = null, level = "h2" }) {
+function statusCard({ kind, title, text, detail = "", retry = null, ask = false, level = "h2" }) {
   return h("div", { class: `card card-${kind}`, role: kind === "error" ? "alert" : "status" },
     kind === "wait" ? h("span", { class: "spinner large", "aria-hidden": "true" }) : icon("warn"),
     h("div", {}, h(level, {}, title), text && h("p", {}, text),
       detail && h("details", {}, h("summary", {}, "Détail technique"), h("p", { class: "detail" }, detail)),
-      retry && h("button", { type: "button", class: "button primary", onclick: retry }, "Réessayer")));
+      retry && h("button", { type: "button", class: "button primary", onclick: retry }, "Réessayer"),
+      ask && codeForm()));
+}
+
+function codeForm() {
+  const input = h("input", { type: "password", name: "code", required: true, maxlength: "100", autocomplete: "off", "aria-label": "Code d’accès" });
+  return h("form", {
+    class: "fields",
+    onsubmit(event) { event.preventDefault(); enterCode(input.value.trim()); },
+  }, input, h("button", { type: "submit", class: "button primary" }, "Valider"));
 }
 
 // La coquille sait pourquoi le relais refuse (quota, trop de monde, coupure…) : c’est son message qui compte.
-const EXPLAINED = new Set(["relay", "unknown"]);
+const EXPLAINED = new Set(["relay", "access", "unknown"]);
 
 let statusKey = "";
 /** Renvoie true si le cadre des sites est caché. */
@@ -385,7 +395,8 @@ function renderStatus(tab) {
   if (link.state === "fatal") {
     const [title, text] = FATAL[link.code];
     const own = EXPLAINED.has(link.code) && link.detail;
-    card = { kind: "error", title, text: own || text, detail: own ? "" : link.detail, retry: connect };
+    const ask = link.code === "access";
+    card = { kind: "error", title, text: own || text, detail: own ? "" : link.detail, retry: ask ? null : connect, ask };
   } else if (link.state === "loading" && (!onStart || link.slow)) {
     card = {
       kind: "wait", title: link.slow ? "Navio attend le serveur…" : "Navio démarre…",
@@ -445,8 +456,34 @@ function expectReady() {
   ];
 }
 
+/* Code d’accès d’un Navio privé : gardé dans ce navigateur, envoyé à la coquille quand elle le réclame. */
+const CODE_KEY = `${PREFIX}access`;
+let codeSent = false; // à ce cadre : s’il le redemande, c’est qu’il est faux
+let unsavedCode = ""; // le stockage est bloqué
+
+function savedCode() {
+  try { return localStorage.getItem(CODE_KEY) || unsavedCode; } catch { return unsavedCode; }
+}
+
+function enterCode(code) {
+  if (!code) return;
+  try { localStorage.setItem(CODE_KEY, code); unsavedCode = ""; } catch { unsavedCode = code; }
+  connect();
+}
+
+function onFatal({ code, message }) {
+  if (code === "access" && !codeSent && savedCode()) {
+    codeSent = true;
+    expectReady();
+    shell.send("access", { code: savedCode() });
+    return;
+  }
+  fail(code, message ?? "");
+}
+
 /** (Re)lance la connexion : configuration, puis cadre de la coquille. */
 async function connect() {
+  codeSent = false;
   expectReady();
   if (shell) { shell.frame.src = `${new URL(config.contentOrigin).origin}/shell.html`; return; }
   try {
@@ -506,7 +543,7 @@ function listenToShell() {
   });
 
   shell.on("ready", onReady);
-  shell.on("fatal", ({ code, message }) => fail(code, message ?? ""));
+  shell.on("fatal", onFatal);
 
   on("tab:url", (tab, message) => {
     const url = normalizeUrl(message.url);
